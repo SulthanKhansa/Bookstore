@@ -19,28 +19,28 @@ export class AuthService {
   private nextId = 1;
 
   register(data: RegisterDto): string {
-    if (this.users.some((u) => u.email === data.email)) {
-      throw new ConflictException('Email sudah terdaftar');
+    if (this.users.some((u) => u.username === data.username)) {
+      throw new ConflictException('Username sudah terdaftar');
     }
     this.users.push({
       id: this.nextId++,
       name: data.name,
-      email: data.email,
+      username: data.username,
       password: data.password,
     });
     return 'user berhasil didaftarkan';
   }
 
   login(data: LoginDto): { accessToken: string } {
-    const user = this.users.find((u) => u.email === data.email);
+    const user = this.users.find((u) => u.username === data.username);
     if (!user || user.password !== data.password) {
-      throw new UnauthorizedException('Email atau password salah');
+      throw new UnauthorizedException('Username atau password salah');
     }
     return { accessToken: `token-${user.id}` };
   }
 
   forgotPassword(data: ForgotPasswordDto): { message: string; token: string } {
-    const user = this.users.find((u) => u.email === data.email);
+    const user = this.users.find((u) => u.username === data.username);
     if (!user) {
       return { message: 'Jika email terdaftar, link reset dikirim', token: '' };
     }
