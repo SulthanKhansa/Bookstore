@@ -1,0 +1,45 @@
+name: bookstore
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bookstore_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: harkat_bookstore
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d harkat_bookstore']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    image: bookstore-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bookstore_api
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: development
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: supersecretpassword
+      DB_DATABASE: harkat_bookstore
+    ports:
+      - '3000:3000'
+
+volumes:
+  postgres_data:
+    name: bookstore_postgres_data
